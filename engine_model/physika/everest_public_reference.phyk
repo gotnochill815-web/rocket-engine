@@ -1,0 +1,16 @@
+# EVEREST - Public Reference Model
+# Source: Astrobase announcement, 7 August 2026
+#
+# Architecture: Full-Flow Staged Combustion (FFSC)
+# Propellants: Liquid oxygen and methane
+# Both propellant flows pass through dedicated preburners
+# and turbomachinery before entering the combustion chamber.
+
+# Published reference thrust: 800 kN
+reference_thrust: ℝ ← [kg, m, s**-2] = 800000.0
+
+# Published throttle range: 50% to 110%
+throttle_min_fraction: ℝ = 0.50
+throttle_max_fraction: ℝ = 1.10
+
+reference_thrust

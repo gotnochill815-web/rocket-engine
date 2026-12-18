@@ -1,0 +1,9 @@
+# Phase 1: Intentional dimensional mismatch
+
+mass: ℝ ← [kg] = 5.0
+acceleration: ℝ ← [m, s**-2] = 2.0
+
+# Incorrect: force is declared as kg instead of kg*m/s^2
+force_wrong: ℝ ← [kg] = mass * acceleration
+
+force_wrong

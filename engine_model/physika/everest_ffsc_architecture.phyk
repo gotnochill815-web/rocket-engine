@@ -1,0 +1,27 @@
+# EVEREST - FFSC Architecture Model
+# Based on Astrobase public announcement, 7 August 2026.
+# Architecture-presence markers only, not physical flow values.
+
+class FFSCPropellantPath:
+    preburner_present: ℝ
+    turbomachinery_in_path: ℝ
+    def path_complete(): ℝ:
+        return this.preburner_present * this.turbomachinery_in_path
+
+# Oxidizer path: liquid oxygen
+lox_path: FFSCPropellantPath = FFSCPropellantPath(1.0, 1.0)
+
+# Fuel path: methane
+methane_path: FFSCPropellantPath = FFSCPropellantPath(1.0, 1.0)
+
+# Evaluate both path representations
+lox_path_check: ℝ = lox_path.path_complete()
+methane_path_check: ℝ = methane_path.path_complete()
+
+# Shared main combustion chamber
+main_chamber_present: ℝ = 1.0
+
+# Architecture topology check
+ffsc_architecture_check: ℝ = lox_path_check * methane_path_check * main_chamber_present
+
+ffsc_architecture_check

@@ -1,0 +1,242 @@
+# EVEREST Educational Digital Twin
+# Normalized Series Transport Network
+#
+# Native Physika function-based mathematical model.
+# All quantities are dimensionless.
+# This is not an actual engine flow-rate or pressure model.
+
+# ------------------------------------------------------------
+# Segment resistance
+# ------------------------------------------------------------
+
+def segment_resistance(availability : ℝ, regularization : ℝ) : ℝ:
+    return 1.0 / (availability + regularization)
+
+
+# ------------------------------------------------------------
+# Total normalized transport through three serial segments
+# ------------------------------------------------------------
+
+def path_raw_transport(a1 : ℝ, a2 : ℝ, a3 : ℝ, boundary : ℝ, regularization : ℝ) : ℝ:
+    r1 : ℝ = segment_resistance(a1, regularization)
+    r2 : ℝ = segment_resistance(a2, regularization)
+    r3 : ℝ = segment_resistance(a3, regularization)
+    total_resistance : ℝ = r1 + r2 + r3
+    return boundary / total_resistance
+
+
+# ------------------------------------------------------------
+# Normalized transport index
+# ------------------------------------------------------------
+
+def path_transport_index(a1 : ℝ, a2 : ℝ, a3 : ℝ, boundary : ℝ, regularization : ℝ) : ℝ:
+    flow : ℝ = path_raw_transport(a1, a2, a3, boundary, regularization)
+    return 3.0 * flow / (1.0 + regularization)
+
+
+# ------------------------------------------------------------
+# Intermediate node potentials
+# ------------------------------------------------------------
+
+def path_node_1(a1 : ℝ, a2 : ℝ, a3 : ℝ, boundary : ℝ, regularization : ℝ) : ℝ:
+    flow : ℝ = path_raw_transport(a1, a2, a3, boundary, regularization)
+    r1 : ℝ = segment_resistance(a1, regularization)
+    return boundary - flow * r1
+
+
+def path_node_2(a1 : ℝ, a2 : ℝ, a3 : ℝ, boundary : ℝ, regularization : ℝ) : ℝ:
+    flow : ℝ = path_raw_transport(a1, a2, a3, boundary, regularization)
+    r1 : ℝ = segment_resistance(a1, regularization)
+    r2 : ℝ = segment_resistance(a2, regularization)
+    return boundary - flow * (r1 + r2)
+
+
+# ------------------------------------------------------------
+# Transport through each serial segment
+# ------------------------------------------------------------
+
+def path_segment_1(a1 : ℝ, a2 : ℝ, a3 : ℝ, boundary : ℝ, regularization : ℝ) : ℝ:
+    node_1 : ℝ = path_node_1(a1, a2, a3, boundary, regularization)
+    resistance_1 : ℝ = segment_resistance(a1, regularization)
+    return (boundary - node_1) / resistance_1
+
+
+def path_segment_2(a1 : ℝ, a2 : ℝ, a3 : ℝ, boundary : ℝ, regularization : ℝ) : ℝ:
+    node_1 : ℝ = path_node_1(a1, a2, a3, boundary, regularization)
+    node_2 : ℝ = path_node_2(a1, a2, a3, boundary, regularization)
+    resistance_2 : ℝ = segment_resistance(a2, regularization)
+    return (node_1 - node_2) / resistance_2
+
+
+def path_segment_3(a1 : ℝ, a2 : ℝ, a3 : ℝ, boundary : ℝ, regularization : ℝ) : ℝ:
+    node_2 : ℝ = path_node_2(a1, a2, a3, boundary, regularization)
+    resistance_3 : ℝ = segment_resistance(a3, regularization)
+    return node_2 / resistance_3
+
+def path_continuity_residual_sq(a1 : ℝ, a2 : ℝ, a3 : ℝ, boundary : ℝ, regularization : ℝ) : ℝ:
+    f1 : ℝ = path_segment_1(a1, a2, a3, boundary, regularization)
+    f2 : ℝ = path_segment_2(a1, a2, a3, boundary, regularization)
+    f3 : ℝ = path_segment_3(a1, a2, a3, boundary, regularization)
+    residual_1 : ℝ = f1 - f2
+    residual_2 : ℝ = f2 - f3
+    return residual_1 * residual_1 + residual_2 * residual_2
+
+
+# ------------------------------------------------------------
+# Normalized scenario inputs
+# Availability range: 0.0 to 1.0
+# ------------------------------------------------------------
+
+lox_preburner_availability : ℝ = 1.0
+lox_turbomachinery_availability : ℝ = 1.0
+lox_connection_availability : ℝ = 1.0
+
+methane_preburner_availability : ℝ = 1.0
+methane_turbomachinery_availability : ℝ = 1.0
+methane_connection_availability : ℝ = 1.0
+
+normalized_boundary_potential : ℝ = 1.0
+numerical_regularization : ℝ = 0.000001
+
+
+# ------------------------------------------------------------
+# LOX path outputs
+# ------------------------------------------------------------
+
+path_transport_index(
+    lox_preburner_availability,
+    lox_turbomachinery_availability,
+    lox_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+path_node_1(
+    lox_preburner_availability,
+    lox_turbomachinery_availability,
+    lox_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+path_node_2(
+    lox_preburner_availability,
+    lox_turbomachinery_availability,
+    lox_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+path_segment_1(
+    lox_preburner_availability,
+    lox_turbomachinery_availability,
+    lox_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+path_segment_2(
+    lox_preburner_availability,
+    lox_turbomachinery_availability,
+    lox_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+path_segment_3(
+    lox_preburner_availability,
+    lox_turbomachinery_availability,
+    lox_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+path_continuity_residual_sq(
+    lox_preburner_availability,
+    lox_turbomachinery_availability,
+    lox_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+
+# ------------------------------------------------------------
+# Methane path outputs
+# ------------------------------------------------------------
+
+path_transport_index(
+    methane_preburner_availability,
+    methane_turbomachinery_availability,
+    methane_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+path_node_1(
+    methane_preburner_availability,
+    methane_turbomachinery_availability,
+    methane_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+path_node_2(
+    methane_preburner_availability,
+    methane_turbomachinery_availability,
+    methane_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+path_segment_1(
+    methane_preburner_availability,
+    methane_turbomachinery_availability,
+    methane_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+path_segment_2(
+    methane_preburner_availability,
+    methane_turbomachinery_availability,
+    methane_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+path_segment_3(
+    methane_preburner_availability,
+    methane_turbomachinery_availability,
+    methane_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+path_continuity_residual_sq(
+    methane_preburner_availability,
+    methane_turbomachinery_availability,
+    methane_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+
+# ------------------------------------------------------------
+# Combined normalized transport index
+# ------------------------------------------------------------
+
+overall_transport_index : ℝ = path_transport_index(
+    lox_preburner_availability,
+    lox_turbomachinery_availability,
+    lox_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+) * path_transport_index(
+    methane_preburner_availability,
+    methane_turbomachinery_availability,
+    methane_connection_availability,
+    normalized_boundary_potential,
+    numerical_regularization
+)
+
+overall_transport_index

@@ -1,0 +1,102 @@
+# EVEREST Educational Digital Twin
+# Normalized Lumped Thermal-State Response
+#
+# All variables are dimensionless and illustrative.
+# This is a first-order state-response surrogate.
+# It does NOT calculate temperature, heat flux, combustion,
+# material properties, cooling performance, or engine limits.
+
+# ------------------------------------------------------------
+# First-order normalized state response
+# ------------------------------------------------------------
+
+def thermal_state_step(current_state : ℝ, target_state : ℝ, response_fraction : ℝ) : ℝ:
+    return current_state + response_fraction * (target_state - current_state)
+
+
+def thermal_response_gap_squared(state : ℝ, target_state : ℝ) : ℝ:
+    difference : ℝ = target_state - state
+    return difference * difference
+
+
+def average_two(a : ℝ, b : ℝ) : ℝ:
+    return (a + b) / 2.0
+
+
+# ------------------------------------------------------------
+# Normalized scenario inputs
+# All inputs must be between 0.0 and 1.0.
+# ------------------------------------------------------------
+
+chamber_state_current : ℝ = 0.20
+chamber_state_target : ℝ = 0.80
+chamber_response_fraction : ℝ = 0.25
+
+nozzle_state_current : ℝ = 0.15
+nozzle_state_target : ℝ = 0.70
+nozzle_response_fraction : ℝ = 0.20
+
+
+# ------------------------------------------------------------
+# Chamber normalized response outputs
+# ------------------------------------------------------------
+
+chamber_state_next : ℝ = thermal_state_step(
+    chamber_state_current,
+    chamber_state_target,
+    chamber_response_fraction
+)
+
+chamber_remaining_headroom : ℝ = 1.0 - chamber_state_next
+
+chamber_response_gap_sq : ℝ = thermal_response_gap_squared(
+    chamber_state_next,
+    chamber_state_target
+)
+
+
+# ------------------------------------------------------------
+# Nozzle normalized response outputs
+# ------------------------------------------------------------
+
+nozzle_state_next : ℝ = thermal_state_step(
+    nozzle_state_current,
+    nozzle_state_target,
+    nozzle_response_fraction
+)
+
+nozzle_remaining_headroom : ℝ = 1.0 - nozzle_state_next
+
+nozzle_response_gap_sq : ℝ = thermal_response_gap_squared(
+    nozzle_state_next,
+    nozzle_state_target
+)
+
+
+# ------------------------------------------------------------
+# Combined normalized indicators
+# ------------------------------------------------------------
+
+overall_thermal_state_index : ℝ = average_two(
+    chamber_state_next,
+    nozzle_state_next
+)
+
+overall_response_gap_sq : ℝ = average_two(
+    chamber_response_gap_sq,
+    nozzle_response_gap_sq
+)
+
+
+# ------------------------------------------------------------
+# Ordered model outputs
+# ------------------------------------------------------------
+
+chamber_state_next
+chamber_remaining_headroom
+chamber_response_gap_sq
+nozzle_state_next
+nozzle_remaining_headroom
+nozzle_response_gap_sq
+overall_thermal_state_index
+overall_response_gap_sq

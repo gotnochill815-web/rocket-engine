@@ -1,0 +1,144 @@
+# EVEREST component dynamics
+# Abstract normalized state transitions for educational visualization.
+# The response fraction is illustrative, not EVEREST calibration data.
+
+class ComponentResponse:
+    current_state: ℝ
+    target_state: ℝ
+    response_fraction: ℝ
+    def advance(): ComponentResponse:
+        this.current_state = this.current_state + this.response_fraction * (this.target_state - this.current_state)
+        return this
+
+class LOXPreburner:
+    installed: ℝ
+    response: ComponentResponse
+    def state(): ℝ:
+        return this.installed * this.response.current_state
+
+class LOXTurbomachinery:
+    installed: ℝ
+    response: ComponentResponse
+    def state(): ℝ:
+        return this.installed * this.response.current_state
+
+class MethanePreburner:
+    installed: ℝ
+    response: ComponentResponse
+    def state(): ℝ:
+        return this.installed * this.response.current_state
+
+class MethaneTurbomachinery:
+    installed: ℝ
+    response: ComponentResponse
+    def state(): ℝ:
+        return this.installed * this.response.current_state
+
+class CombustionChamber:
+    installed: ℝ
+    response: ComponentResponse
+    def state(): ℝ:
+        return this.installed * this.response.current_state
+
+class ConceptualNozzle:
+    installed: ℝ
+    response: ComponentResponse
+    def state(): ℝ:
+        return this.installed * this.response.current_state
+
+class LOXPropellantPath:
+    preburner: LOXPreburner
+    turbomachinery: LOXTurbomachinery
+    chamber_connection: ℝ
+    def connection_state(): ℝ:
+        return this.chamber_connection
+    def connectivity(): ℝ:
+        return this.preburner.state() * this.turbomachinery.state() * this.chamber_connection
+
+class MethanePropellantPath:
+    preburner: MethanePreburner
+    turbomachinery: MethaneTurbomachinery
+    chamber_connection: ℝ
+    def connection_state(): ℝ:
+        return this.chamber_connection
+    def connectivity(): ℝ:
+        return this.preburner.state() * this.turbomachinery.state() * this.chamber_connection
+
+class EVERESTPowerhead:
+    lox_path: LOXPropellantPath
+    methane_path: MethanePropellantPath
+    def connectivity(): ℝ:
+        return this.lox_path.connectivity() * this.methane_path.connectivity()
+
+class EVERESTArchitecture:
+    powerhead: EVERESTPowerhead
+    chamber: CombustionChamber
+    nozzle: ConceptualNozzle
+    def completeness(): ℝ:
+        return this.powerhead.connectivity() * this.chamber.state() * this.nozzle.state()
+
+# Installed component inputs
+lox_preburner_input: ℝ = 1.0
+lox_turbomachinery_input: ℝ = 1.0
+methane_preburner_input: ℝ = 1.0
+methane_turbomachinery_input: ℝ = 1.0
+main_chamber_input: ℝ = 1.0
+nozzle_installed: ℝ = 1.0
+
+lox_connection_input: ℝ = 1.0
+methane_connection_input: ℝ = 1.0
+
+# Illustrative dimensionless response parameter
+response_fraction: ℝ ← [] = 0.1
+
+# Initial and target states
+lox_preburner_response: ComponentResponse = ComponentResponse(0.0, 1.0, response_fraction)
+lox_turbomachinery_response: ComponentResponse = ComponentResponse(0.0, 1.0, response_fraction)
+
+methane_preburner_response: ComponentResponse = ComponentResponse(0.0, 1.0, response_fraction)
+methane_turbomachinery_response: ComponentResponse = ComponentResponse(0.0, 1.0, response_fraction)
+
+chamber_response: ComponentResponse = ComponentResponse(0.0, 1.0, response_fraction)
+nozzle_response: ComponentResponse = ComponentResponse(0.0, 1.0, response_fraction)
+
+# Build component objects
+lox_preburner: LOXPreburner = LOXPreburner(lox_preburner_input, lox_preburner_response)
+lox_turbomachinery: LOXTurbomachinery = LOXTurbomachinery(lox_turbomachinery_input, lox_turbomachinery_response)
+
+methane_preburner: MethanePreburner = MethanePreburner(methane_preburner_input, methane_preburner_response)
+methane_turbomachinery: MethaneTurbomachinery = MethaneTurbomachinery(methane_turbomachinery_input, methane_turbomachinery_response)
+
+chamber: CombustionChamber = CombustionChamber(main_chamber_input, chamber_response)
+nozzle: ConceptualNozzle = ConceptualNozzle(nozzle_installed, nozzle_response)
+
+# Build subsystem objects
+lox_path: LOXPropellantPath = LOXPropellantPath(lox_preburner, lox_turbomachinery, lox_connection_input)
+methane_path: MethanePropellantPath = MethanePropellantPath(methane_preburner, methane_turbomachinery, methane_connection_input)
+
+powerhead: EVERESTPowerhead = EVERESTPowerhead(lox_path, methane_path)
+everest: EVERESTArchitecture = EVERESTArchitecture(powerhead, chamber, nozzle)
+
+# Advance every component using Physika
+for i : ℕ(20):
+    lox_preburner_response = lox_preburner_response.advance()
+    lox_turbomachinery_response = lox_turbomachinery_response.advance()
+    methane_preburner_response = methane_preburner_response.advance()
+    methane_turbomachinery_response = methane_turbomachinery_response.advance()
+    chamber_response = chamber_response.advance()
+    nozzle_response = nozzle_response.advance()
+
+# Physika-computed component states and subsystem outputs
+lox_preburner.state()
+lox_turbomachinery.state()
+lox_path.connection_state()
+lox_path.connectivity()
+
+methane_preburner.state()
+methane_turbomachinery.state()
+methane_path.connection_state()
+methane_path.connectivity()
+
+powerhead.connectivity()
+chamber.state()
+nozzle.state()
+everest.completeness()

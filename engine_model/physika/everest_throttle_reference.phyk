@@ -1,0 +1,14 @@
+# EVEREST - Throttle Reference Model
+# Based on publicly announced throttle range.
+# Linear scaling is an illustrative assumption, not measured data.
+
+reference_thrust: ℝ ← [kg, m, s**-2] = 800000.0
+
+throttle_min: ℝ = 0.50
+throttle_max: ℝ = 1.10
+
+selected_throttle: ℝ = 0.75
+
+reference_output: ℝ ← [kg, m, s**-2] = reference_thrust * selected_throttle
+
+reference_output

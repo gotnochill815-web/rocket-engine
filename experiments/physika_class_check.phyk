@@ -1,0 +1,7 @@
+class ScalarClass:
+    x: ℝ
+    def return_member_variable(): ℝ:
+        return this.x
+
+obj_scalar_class: ScalarClass = ScalarClass(3.0)
+obj_scalar_class.return_member_variable()

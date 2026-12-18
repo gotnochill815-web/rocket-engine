@@ -1,0 +1,19 @@
+# EVEREST - Quantitative Reference Model
+# Linear throttle scaling is illustrative, not measured engine performance.
+
+reference_thrust: ℝ ← [kg, m, s**-2] = 800000.0
+
+throttle_min: ℝ = 0.50
+throttle_max: ℝ = 1.10
+selected_throttle: ℝ = 1.10
+
+throttle_is_valid: ℝ = 0.0
+
+if selected_throttle >= throttle_min:
+    if selected_throttle <= throttle_max:
+        throttle_is_valid = 1.0
+
+reference_scaled_thrust: ℝ ← [kg, m, s**-2] = reference_thrust * selected_throttle * throttle_is_valid
+
+throttle_is_valid
+reference_scaled_thrust

@@ -1,0 +1,77 @@
+# EVEREST Integrated Educational Digital Twin
+# Public qualitative architecture + generic status filtering.
+# No combustion or engine performance simulation.
+
+class FFSCPropellantPath:
+    preburner_present: ℝ
+    turbomachinery_present: ℝ
+    main_chamber_connection: ℝ
+    def path_complete(): ℝ:
+        return this.preburner_present * this.turbomachinery_present * this.main_chamber_connection
+
+class EVERESTArchitecture:
+    lox_path: FFSCPropellantPath
+    methane_path: FFSCPropellantPath
+    main_chamber_present: ℝ
+    def architecture_complete(): ℝ:
+        return this.lox_path.path_complete() * this.methane_path.path_complete() * this.main_chamber_present
+
+class FirstOrderResponse:
+    current_state: ℝ
+    target_state: ℝ
+    response_fraction: ℝ
+    def advance(): ℝ:
+        this.current_state = this.current_state + this.response_fraction * (this.target_state - this.current_state)
+        return this.current_state
+
+class EVERESTDigitalTwin:
+    architecture: EVERESTArchitecture
+    status_filter: FirstOrderResponse
+    def topology_status(): ℝ:
+        return this.architecture.architecture_complete()
+    def advance_status_filter(): ℝ:
+        this.status_filter.advance()
+        return this.status_filter.current_state
+
+lox_path: FFSCPropellantPath = FFSCPropellantPath(1.0, 1.0, 1.0)
+methane_path: FFSCPropellantPath = FFSCPropellantPath(1.0, 0.0, 1.0)
+
+architecture: EVERESTArchitecture = EVERESTArchitecture(lox_path, methane_path, 1.0)
+
+architecture_status: ℝ = architecture.architecture_complete()
+
+time_step: ℝ ← [s] = 0.1
+time_constant: ℝ ← [s] = 2.0
+response_fraction: ℝ ← [] = time_step / time_constant
+
+status_filter: FirstOrderResponse = FirstOrderResponse(1.0, architecture_status, response_fraction)
+
+twin: EVERESTDigitalTwin = EVERESTDigitalTwin(architecture, status_filter)
+
+elapsed_time: ℝ ← [s] = 0.0
+display_state: ℝ = 0.0
+
+for i : ℕ(10):
+    display_state = twin.advance_status_filter()
+    elapsed_time = elapsed_time + time_step
+
+twin.topology_status()
+elapsed_time
+display_state
+
+# Float32-aware numerical verification
+expected_state: ℝ = 0.5987369392383789
+filter_tolerance: ℝ = 0.000001
+
+lower_bound: ℝ = expected_state - filter_tolerance
+upper_bound: ℝ = expected_state + filter_tolerance
+
+transition_check: ℝ = 0.0
+
+if display_state >= lower_bound:
+    if display_state <= upper_bound:
+        transition_check = 1.0
+
+lower_bound
+upper_bound
+transition_check

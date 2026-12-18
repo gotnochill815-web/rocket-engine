@@ -1,0 +1,8 @@
+# Phase 1: SI dimensional consistency check
+
+mass: ℝ ← [kg] = 5.0
+acceleration: ℝ ← [m, s**-2] = 2.0
+
+force: ℝ ← [kg, m, s**-2] = mass * acceleration
+
+force

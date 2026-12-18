@@ -1,0 +1,15 @@
+class ComponentA:
+    installed: ℝ
+    def state(): ℝ:
+        return this.installed
+
+class ComponentB:
+    installed: ℝ
+    def state(): ℝ:
+        return this.installed
+
+a: ComponentA = ComponentA(1.0)
+b: ComponentB = ComponentB(1.0)
+
+a.state()
+b.state()

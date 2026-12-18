@@ -1,0 +1,16 @@
+# Phase 2: Physika-native dynamic state validation
+# Generic 1D dynamics test, not an EVEREST performance model.
+
+mass: ℝ ← [kg] = 2.0
+applied_force: ℝ ← [kg, m, s**-2] = 4.0
+time_step: ℝ ← [s] = 0.1
+
+acceleration: ℝ ← [m, s**-2] = applied_force / mass
+velocity: ℝ ← [m, s**-1] = 0.0
+position: ℝ ← [m] = 0.0
+
+for i : ℕ(10):
+    velocity = velocity + acceleration * time_step
+    position = position + velocity * time_step
+
+position

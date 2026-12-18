@@ -1,0 +1,20 @@
+# EVEREST - Throttle Range Validation
+# Publicly stated design range: 50% to 110%.
+# This validates a command; it does not model engine performance.
+
+throttle_min: ℝ = 0.50
+throttle_max: ℝ = 1.10
+
+selected_throttle: ℝ = 0.75
+
+throttle_valid: ℝ = 0.0
+
+if selected_throttle < throttle_min:
+    throttle_valid = 0.0
+else:
+    if selected_throttle > throttle_max:
+        throttle_valid = 0.0
+    else:
+        throttle_valid = 1.0
+
+throttle_valid

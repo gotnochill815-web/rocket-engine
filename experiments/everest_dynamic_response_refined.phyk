@@ -1,0 +1,18 @@
+# Generic First-Order Dynamic Response
+# Refined Euler integration experiment.
+# Educational model, not EVEREST engine performance.
+
+target_state: ℝ = 1.0
+state: ℝ = 0.0
+
+time_step: ℝ ← [s] = 0.05
+time_constant: ℝ ← [s] = 2.0
+
+elapsed_time: ℝ ← [s] = 0.0
+
+for i : ℕ(20):
+    state = state + time_step * ((target_state - state) / time_constant)
+    elapsed_time = elapsed_time + time_step
+
+elapsed_time
+state

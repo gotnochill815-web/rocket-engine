@@ -1,0 +1,69 @@
+# EVEREST parameterized architecture model
+# Inputs and calculations are executed by Physika.
+# Qualitative architecture connectivity, not fluid dynamics.
+
+class FFSCPropellantPath:
+    preburner_present: ℝ
+    turbomachinery_present: ℝ
+    main_chamber_connection: ℝ
+    def path_complete(): ℝ:
+        return this.preburner_present * this.turbomachinery_present * this.main_chamber_connection
+
+class EVERESTArchitecture:
+    lox_path: FFSCPropellantPath
+    methane_path: FFSCPropellantPath
+    main_chamber_present: ℝ
+    def architecture_complete(): ℝ:
+        return this.lox_path.path_complete() * this.methane_path.path_complete() * this.main_chamber_present
+
+# Seven inputs controlled by the experiment
+lox_preburner_input: ℝ = 1.0
+lox_turbomachinery_input: ℝ = 1.0
+lox_connection_input: ℝ = 1.0
+
+methane_preburner_input: ℝ = 1.0
+methane_turbomachinery_input: ℝ = 1.0
+methane_connection_input: ℝ = 1.0
+
+main_chamber_input: ℝ = 1.0
+
+# Build the architecture using the input parameters
+lox_path: FFSCPropellantPath = FFSCPropellantPath(
+    lox_preburner_input,
+    lox_turbomachinery_input,
+    lox_connection_input
+)
+
+methane_path: FFSCPropellantPath = FFSCPropellantPath(
+    methane_preburner_input,
+    methane_turbomachinery_input,
+    methane_connection_input
+)
+
+architecture: EVERESTArchitecture = EVERESTArchitecture(
+    lox_path,
+    methane_path,
+    main_chamber_input
+)
+
+# Raw component inputs
+lox_preburner_input
+lox_turbomachinery_input
+lox_connection_input
+
+# Physika-calculated LOX connectivity
+lox_path.path_complete()
+
+# Raw methane inputs
+methane_preburner_input
+methane_turbomachinery_input
+methane_connection_input
+
+# Physika-calculated methane connectivity
+methane_path.path_complete()
+
+# Main chamber input
+main_chamber_input
+
+# Physika-calculated overall architecture connectivity
+architecture.architecture_complete()

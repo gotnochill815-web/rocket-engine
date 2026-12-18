@@ -1,0 +1,49 @@
+# Numerical Convergence Study
+# Generic first-order response model.
+# Forward Euler integration.
+# Not an EVEREST engine performance simulation.
+
+target_state: ℝ = 1.0
+time_constant: ℝ ← [s] = 2.0
+analytical_reference: ℝ = 0.3934693402873666
+
+# Experiment 1: Time step = 0.1 s
+state_01: ℝ = 0.0
+step_01: ℝ ← [s] = 0.1
+
+for i : ℕ(10):
+    state_01 = state_01 + step_01 * ((target_state - state_01) / time_constant)
+
+# Experiment 2: Time step = 0.05 s
+state_005: ℝ = 0.0
+step_005: ℝ ← [s] = 0.05
+
+for i : ℕ(20):
+    state_005 = state_005 + step_005 * ((target_state - state_005) / time_constant)
+
+# Experiment 3: Time step = 0.025 s
+state_0025: ℝ = 0.0
+step_0025: ℝ ← [s] = 0.025
+
+for i : ℕ(40):
+    state_0025 = state_0025 + step_0025 * ((target_state - state_0025) / time_constant)
+
+# Calculate errors
+error_01: ℝ = state_01 - analytical_reference
+error_005: ℝ = state_005 - analytical_reference
+error_0025: ℝ = state_0025 - analytical_reference
+
+# Compare consecutive error ratios
+ratio_1: ℝ = error_01 / error_005
+ratio_2: ℝ = error_005 / error_0025
+
+state_01
+state_005
+state_0025
+
+error_01
+error_005
+error_0025
+
+ratio_1
+ratio_2

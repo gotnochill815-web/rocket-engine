@@ -1,0 +1,29 @@
+# Numerical Verification
+# Generic first-order response.
+# Forward Euler integration.
+
+target_state: ℝ = 1.0
+state: ℝ = 0.0
+
+time_step: ℝ ← [s] = 0.025
+time_constant: ℝ ← [s] = 2.0
+elapsed_time: ℝ ← [s] = 0.0
+
+analytical_reference: ℝ = 0.3934693402873666
+tolerance: ℝ = 0.001
+verification_passed: ℝ = 0.0
+
+for i : ℕ(40):
+    state = state + time_step * ((target_state - state) / time_constant)
+    elapsed_time = elapsed_time + time_step
+
+signed_error: ℝ = state - analytical_reference
+
+if signed_error >= 0.0 - tolerance:
+    if signed_error <= tolerance:
+        verification_passed = 1.0
+
+elapsed_time
+state
+signed_error
+verification_passed

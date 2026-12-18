@@ -1,0 +1,26 @@
+# Modular First-Order Response
+# Native Physika class-based mathematical model.
+# Generic educational dynamics, not engine performance.
+
+class FirstOrderResponse:
+    current_state: ℝ
+    target_state: ℝ
+    response_fraction: ℝ
+    def advance(): FirstOrderResponse:
+        next_state: ℝ = this.current_state + this.response_fraction * (this.target_state - this.current_state)
+        return FirstOrderResponse(next_state, this.target_state, this.response_fraction)
+
+time_step: ℝ ← [s] = 0.025
+time_constant: ℝ ← [s] = 2.0
+response_fraction: ℝ ← [] = time_step / time_constant
+
+elapsed_time: ℝ ← [s] = 0.0
+
+response: FirstOrderResponse = FirstOrderResponse(0.0, 1.0, response_fraction)
+
+for i : ℕ(40):
+    response = response.advance()
+    elapsed_time = elapsed_time + time_step
+
+elapsed_time
+response.current_state

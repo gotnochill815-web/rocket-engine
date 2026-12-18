@@ -1,0 +1,26 @@
+# EVEREST - Top-Level FFSC Architecture
+# Qualitative architecture topology.
+# Values are presence indicators, not physical parameters.
+
+class FFSCPropellantPath:
+    preburner_present: ℝ
+    turbomachinery_present: ℝ
+    main_chamber_connection: ℝ
+    def path_complete(): ℝ:
+        return this.preburner_present * this.turbomachinery_present * this.main_chamber_connection
+
+class EVERESTArchitecture:
+    lox_path: FFSCPropellantPath
+    methane_path: FFSCPropellantPath
+    main_chamber_present: ℝ
+    def architecture_complete(): ℝ:
+        return this.lox_path.path_complete() * this.methane_path.path_complete() * this.main_chamber_present
+
+lox_path: FFSCPropellantPath = FFSCPropellantPath(1.0, 1.0, 1.0)
+methane_path: FFSCPropellantPath = FFSCPropellantPath(1.0, 1.0, 1.0)
+
+everest: EVERESTArchitecture = EVERESTArchitecture(lox_path, methane_path, 0.0)
+
+lox_path.path_complete()
+methane_path.path_complete()
+everest.architecture_complete()

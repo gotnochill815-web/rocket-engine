@@ -1,0 +1,9 @@
+.git
+.venv
+**/__pycache__
+**/*.pyc
+/logs
+/outputs
+/physika
+/visualization/node_modules
+/visualization/dist

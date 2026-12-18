@@ -1,0 +1,11 @@
+# Phase 1: Differentiable physics validation
+
+def potential(x : ℝ): ℝ:
+    return 0.5 * 4.0 * x * x - 2.0 * 9.8 * x
+
+x : ℝ = 0.0
+
+for i : ℕ(60):
+    x = x - 0.05 * grad(potential(x), x)
+
+x

@@ -1,0 +1,47 @@
+﻿# Python environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Generated files
+logs/
+outputs/
+*.log
+
+# Frontend dependencies and builds
+node_modules/
+dist/
+build/
+.vite/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Physika is installed from its upstream repository during the Render build.
+/physika/
+
+# Local snapshots and backup copies
+*.bak
+*.backup
+*.before_*
+
+# Local backup snapshots
+*_backup
+*_backup.*

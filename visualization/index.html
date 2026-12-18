@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07111e" />
+  <title>EVEREST | 3D Engine Digital Twin</title>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">ENGINE DIGITAL TWIN / EDUCATIONAL MODEL</div>
+        <h1>EVEREST <span>FFSC</span></h1>
+      </div>
+      <div class="top-status">
+        <span class="status-dot"></span>
+        3D ARCHITECTURE VIEW
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="viewport-panel">
+        <div class="panel-heading">
+          <div>
+            <div class="eyebrow">INTERACTIVE 3D MODEL</div>
+            <h2>Full-flow staged-combustion architecture</h2>
+          </div>
+          <span class="concept-tag">CONCEPTUAL · NOT TO SCALE</span>
+        </div>
+
+        <div id="scene-container"></div>
+
+        <div class="scene-hint">
+          Drag to orbit <span>•</span> Scroll to zoom <span>•</span> Right-drag to pan
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="info-card">
+          <div class="eyebrow">ENGINE ARCHITECTURE</div>
+          <h3>Dual propellant paths</h3>
+          <div class="path-item">
+            <span class="path-swatch lox"></span>
+            <div><strong>LOX path</strong><small>Oxidizer-side representation</small></div>
+          </div>
+          <div class="path-item">
+            <span class="path-swatch methane"></span>
+            <div><strong>Methane path</strong><small>Fuel-side representation</small></div>
+          </div>
+          <div class="divider"></div>
+          <div class="component-row"><span>Preburner assemblies</span><strong>02</strong></div>
+          <div class="component-row"><span>Turbomachinery assemblies</span><strong>02</strong></div>
+          <div class="component-row"><span>Main chamber</span><strong>01</strong></div>
+          <div class="component-row"><span>Nozzle</span><strong>01</strong></div>
+        </section>
+
+        <section class="info-card">
+          <div class="eyebrow">VISUALIZATION CONTROLS</div>
+          <h3>Explore the model</h3>
+          <button id="flow-button" class="control-button primary">Pause flow animation</button>
+          <button id="reset-button" class="control-button">Reset camera</button>
+          <div class="animation-state"><span id="animation-indicator"></span><span id="animation-label">Flow animation running</span></div>
+        </section>
+
+        <section class="info-card status-card">
+          <div class="eyebrow">SIMULATION CONNECTION</div>
+          <h3>Physika runtime</h3>
+          <div class="connection-status"><span class="pending-dot"></span> Awaiting live connection</div>
+          <p>Component states and normalized transport-network indicators are updated from the Physika runtime. Transport indices are dimensionless illustrative model outputs, not measured engine conditions or actual propellant flow.</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer>
+      Educational architecture visualization based on publicly described EVEREST features.
+      Not an engineering drawing or a propulsion performance simulation.
+    </footer>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

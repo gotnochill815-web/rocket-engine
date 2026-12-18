@@ -1,0 +1,34 @@
+# EVEREST component-level visualization state
+# Qualitative architecture indicators only.
+# Not a combustion or propulsion performance simulation.
+
+class FFSCPropellantPath:
+    preburner_present: ℝ
+    turbomachinery_present: ℝ
+    main_chamber_connection: ℝ
+    def path_complete(): ℝ:
+        return this.preburner_present * this.turbomachinery_present * this.main_chamber_connection
+
+class EVERESTArchitecture:
+    lox_path: FFSCPropellantPath
+    methane_path: FFSCPropellantPath
+    main_chamber_present: ℝ
+    def architecture_complete(): ℝ:
+        return this.lox_path.path_complete() * this.methane_path.path_complete() * this.main_chamber_present
+
+lox_path: FFSCPropellantPath = FFSCPropellantPath(1.0, 1.0, 1.0)
+methane_path: FFSCPropellantPath = FFSCPropellantPath(1.0, 1.0, 1.0)
+
+architecture: EVERESTArchitecture = EVERESTArchitecture(lox_path, methane_path, 1.0)
+
+# Individual component states for the 3D visualization
+lox_path.preburner_present
+lox_path.turbomachinery_present
+lox_path.main_chamber_connection
+
+methane_path.preburner_present
+methane_path.turbomachinery_present
+methane_path.main_chamber_connection
+
+architecture.main_chamber_present
+architecture.architecture_complete()

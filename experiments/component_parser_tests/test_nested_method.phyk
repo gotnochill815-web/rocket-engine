@@ -1,0 +1,14 @@
+class Component:
+    installed: ℝ
+    def state(): ℝ:
+        return this.installed
+
+class Assembly:
+    component: Component
+    def connectivity(): ℝ:
+        return this.component.state()
+
+component: Component = Component(1.0)
+assembly: Assembly = Assembly(component)
+
+assembly.connectivity()

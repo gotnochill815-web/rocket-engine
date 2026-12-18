@@ -1,0 +1,117 @@
+# EVEREST component hierarchy
+# Physika executes all component and connectivity calculations.
+# This is a qualitative architecture model, not a fluid or combustion simulation.
+
+class LOXPreburner:
+    installed: ℝ
+    def state(): ℝ:
+        return this.installed
+
+class LOXTurbomachinery:
+    installed: ℝ
+    def state(): ℝ:
+        return this.installed
+
+class MethanePreburner:
+    installed: ℝ
+    def state(): ℝ:
+        return this.installed
+
+class MethaneTurbomachinery:
+    installed: ℝ
+    def state(): ℝ:
+        return this.installed
+
+class LOXPropellantPath:
+    preburner: LOXPreburner
+    turbomachinery: LOXTurbomachinery
+    chamber_connection: ℝ
+    def connectivity(): ℝ:
+        return this.preburner.state() * this.turbomachinery.state() * this.chamber_connection
+
+class MethanePropellantPath:
+    preburner: MethanePreburner
+    turbomachinery: MethaneTurbomachinery
+    chamber_connection: ℝ
+    def connectivity(): ℝ:
+        return this.preburner.state() * this.turbomachinery.state() * this.chamber_connection
+
+class EVERESTPowerhead:
+    lox_path: LOXPropellantPath
+    methane_path: MethanePropellantPath
+    def connectivity(): ℝ:
+        return this.lox_path.connectivity() * this.methane_path.connectivity()
+
+class CombustionChamber:
+    installed: ℝ
+    def state(): ℝ:
+        return this.installed
+
+# Conceptual visualization component.
+# EVEREST-specific details are not established by the public reference.
+class ConceptualNozzle:
+    installed: ℝ
+    def state(): ℝ:
+        return this.installed
+
+class EVERESTArchitecture:
+    powerhead: EVERESTPowerhead
+    chamber: CombustionChamber
+    nozzle: ConceptualNozzle
+    def completeness(): ℝ:
+        return this.powerhead.connectivity() * this.chamber.state() * this.nozzle.state()
+
+# Component inputs
+lox_preburner_input: ℝ = 1.0
+lox_turbomachinery_input: ℝ = 1.0
+lox_connection_input: ℝ = 1.0
+
+methane_preburner_input: ℝ = 1.0
+methane_turbomachinery_input: ℝ = 1.0
+methane_connection_input: ℝ = 1.0
+
+chamber_input: ℝ = 1.0
+nozzle_input: ℝ = 1.0
+
+# Component instances
+lox_preburner: LOXPreburner = LOXPreburner(lox_preburner_input)
+lox_turbomachinery: LOXTurbomachinery = LOXTurbomachinery(lox_turbomachinery_input)
+
+methane_preburner: MethanePreburner = MethanePreburner(methane_preburner_input)
+methane_turbomachinery: MethaneTurbomachinery = MethaneTurbomachinery(methane_turbomachinery_input)
+
+lox_path: LOXPropellantPath = LOXPropellantPath(
+    lox_preburner,
+    lox_turbomachinery,
+    lox_connection_input
+)
+
+methane_path: MethanePropellantPath = MethanePropellantPath(
+    methane_preburner,
+    methane_turbomachinery,
+    methane_connection_input
+)
+
+powerhead: EVERESTPowerhead = EVERESTPowerhead(lox_path, methane_path)
+chamber: CombustionChamber = CombustionChamber(chamber_input)
+nozzle: ConceptualNozzle = ConceptualNozzle(nozzle_input)
+
+everest: EVERESTArchitecture = EVERESTArchitecture(
+    powerhead,
+    chamber,
+    nozzle
+)
+
+# Physika outputs, in this exact order
+lox_preburner.state()
+lox_turbomachinery.state()
+lox_path.connectivity()
+
+methane_preburner.state()
+methane_turbomachinery.state()
+methane_path.connectivity()
+
+powerhead.connectivity()
+chamber.state()
+nozzle.state()
+everest.completeness()
