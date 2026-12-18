@@ -4,12 +4,6 @@
 
 **An educational, interactive model of a conceptual LOX/methane rocket-engine architecture, using Physika for calculations and Three.js for browser-based visualization.**
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel)](https://rocket-digital-twin-ruby.vercel.app/)
-[![Backend](https://img.shields.io/badge/API-Render-46E3B7?logo=render)](https://everest-physika-api.onrender.com/health)
-[![3D](https://img.shields.io/badge/3D-Three.js-black?logo=threedotjs)](https://threejs.org/)
-[![Model](https://img.shields.io/badge/Model-Physika-blue)](https://github.com/deepforestsci/physika)
-
-[Open the interactive demo](https://rocket-digital-twin-ruby.vercel.app/) · [View the source code](https://github.com/gotnochill815-web/rocket-engine) · [Check API health](https://everest-physika-api.onrender.com/health)
 
 </div>
 
