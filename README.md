@@ -10,7 +10,7 @@
 
 </div>
 
-> **Scope and accuracy:** This is an educational digital-twin prototype, not a validated rocket-engine simulator. The Three.js geometry is conceptual and not to scale. Physika calculates normalized component-response values, dimensionless transport-network indices, and dimensionless thermal-state response indicators. It does **not** calculate actual propellant mass flow, pressure, combustion, physical temperature, heat transfer, thrust, CFD, FEA, or flight/operational limits. The model is not EVEREST CAD data and must not be used for engineering decisions.
+> **Scope and accuracy:** This is an educational digital-twin prototype, not a validated rocket-engine simulator. The Three.js geometry is conceptual and not to scale. Physika calculates normalized component-response values, dimensionless transport-network indices, and dimensionless thermal-state response indicators. 
 
 ---
 
