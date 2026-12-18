@@ -13,7 +13,32 @@
 
 </div>
 
-> **Scope and accuracy:** This is an educational digital-twin prototype and a normalized architecture model. It is **not** a validated propulsion-performance simulator, engineering drawing, or flight-ready design. The 3D geometry is conceptual and not to scale. Physika currently calculates normalized component states, architecture connectivity, dimensionless series-network transport indicators, and dimensionless chamber/nozzle state-response indicators. It does not calculate real propellant mass flow, pressure, combustion, temperature, heat transfer, thrust, or structural loads.
+> [!IMPORTANT]
+> **Scope and accuracy:** This is an educational digital-twin prototype and a normalized architecture model. It is **not** a validated propulsion-performance simulator, engineering drawing, or flight-ready design. The 3D geometry is conceptual and not to scale. The active Physika pipeline calculates normalized component states, architecture connectivity, dimensionless transport-network indicators, and dimensionless chamber/nozzle state-response indicators. It does not calculate real propellant mass flow, pressure, combustion, physical temperature, heat transfer, thrust, or structural loads.
+
+---
+
+## Contents
+
+- [Preview](#preview)
+- [Project overview](#project-overview)
+- [System architecture](#system-architecture)
+- [Implemented physics](#implemented-physics)
+  - [Component dynamics and architecture connectivity](#1-component-dynamics-and-architecture-connectivity)
+  - [Normalized propellant transport network](#2-normalized-propellant-transport-network)
+  - [Chamber and nozzle response surrogate](#3-chamber-and-nozzle-response-surrogate)
+  - [Example baseline results](#example-baseline-results)
+- [How to use the live visualization](#how-to-use-the-live-visualization)
+- [Scenario inputs](#scenario-inputs)
+- [API reference](#api-reference)
+- [Run locally on Windows](#run-locally-on-windows)
+- [Regression tests and experiments](#regression-tests-and-experiments)
+- [Project file guide](#project-file-guide)
+- [Physics roadmap and future targets](#physics-roadmap-and-future-targets)
+- [Implementation checklist](#implementation-checklist)
+- [Deployment](#deployment)
+- [Limitations](#limitations)
+- [Acknowledgements](#acknowledgements)
 
 ---
 
@@ -27,7 +52,7 @@ The browser interface combines the Three.js engine scene, component inspection, 
 
 ### 3D engine architecture
 
-The conceptual assembly shows two represented propellant paths: LOX (cyan) and methane (amber). Each path contains a preburner, turbomachinery, and chamber connection. Both connect to a common main chamber followed by a nozzle.
+The conceptual assembly shows two represented propellant paths: LOX (cyan) and methane (amber). Each path contains a preburner, turbomachinery, and a chamber connection. Both connect to a common main chamber followed by a nozzle.
 
 ![Conceptual EVEREST 3D assembly showing the LOX and methane paths](docs/everest-3d-assembly.jpg)
 
@@ -35,30 +60,35 @@ The conceptual assembly shows two represented propellant paths: LOX (cyan) and m
 
 ---
 
-## 1. What this project does
+## Project overview
 
-- Represents a conceptual full-flow staged-combustion (FFSC) architecture with LOX and methane paths.
+This project is a Physika-powered architecture and normalized-state prototype for a conceptual LOX/methane full-flow staged-combustion (FFSC) engine. The goal of the current version is to demonstrate how a component-level change can propagate through connected model layers and appear in an interactive 3D representation.
+
+The project currently:
+
+- Represents separate LOX and methane paths, their preburner and turbomachinery assemblies, their chamber connections, a shared main chamber, and a conceptual nozzle.
 - Uses **Physika `.phyk` programs** as the calculation layer.
-- Models component response and connectivity for preburners, turbomachinery, connections, the main chamber, and nozzle.
-- Calculates a dimensionless three-segment series transport network independently for the LOX and methane paths.
-- Calculates coupled, dimensionless response indicators for the chamber and nozzle.
-- Exposes seven normalized inputs through the browser UI.
+- Applies a first-order normalized state response to represented components.
+- Calculates normalized LOX and methane path-connectivity indicators.
+- Calculates a dimensionless three-segment series-network transport index for each path.
+- Calculates dimensionless chamber and nozzle response indicators coupled to the transport results.
+- Exposes seven normalized component-availability inputs through the browser UI.
 - Runs the Physika programs through a Python HTTP bridge and returns structured JSON.
-- Updates the Three.js scene, component status, transport markers, and response indicators from the API state.
-- Includes standalone Physika experiments and a PowerShell regression runner.
+- Updates the Three.js scene, component appearance, status readouts, transport markers, and response indicators from the API state.
+- Includes standalone Physika experiments and a PowerShell regression-test runner.
 
-## 2. System architecture
+## System architecture
 
 ```mermaid
 flowchart TD
     UI[Browser UI<br/>Vite + Three.js]
-    INPUTS[Seven normalized scenario inputs]
-    API[Python HTTP bridge]
+    INPUTS[Seven normalized scenario inputs<br/>0.00 to 1.00]
+    API[Python HTTP bridge<br/>GET state / POST scenario]
     COMPONENT[Component dynamics<br/>everest_component_dynamics.phyk]
     TRANSPORT[Normalized transport network<br/>everest_normalized_transport_network.phyk]
-    THERMAL[Normalized thermal response<br/>everest_normalized_thermal_response.phyk]
+    THERMAL[Normalized chamber/nozzle response<br/>everest_normalized_thermal_response.phyk]
     STATE[Combined JSON state]
-    SCENE[3D component states<br/>flow markers / response indicators]
+    SCENE[3D component states<br/>transport markers / response indicators]
 
     UI --> INPUTS
     INPUTS -->|POST /api/scenario| API
@@ -76,107 +106,102 @@ flowchart TD
 
 | Layer | Technology | Responsibility |
 |---|---|---|
-| Model/calculation layer | [Physika](https://github.com/deepforestsci/physika) | Executes the `.phyk` programs and returns numerical outputs. |
-| API bridge | Python standard library (`http.server`, `subprocess`) | Validates inputs, runs Physika models, combines outputs, and serves JSON. |
-| 3D frontend | [Three.js](https://threejs.org/) + OrbitControls | Renders and animates the conceptual engine in the browser. |
-| Frontend tooling | [Vite](https://vite.dev/) + npm | Local development and production build. |
-| Backend packaging/hosting | Docker + [Render](https://render.com/) | Builds and hosts the Physika API. |
-| Frontend hosting | [Vercel](https://vercel.com/) | Hosts the browser application. |
+| Model/calculation layer | [Physika](https://github.com/deepforestsci/physika) | Executes the `.phyk` component, transport, and response models. |
+| API bridge | Python standard library (`http.server`, `subprocess`) | Validates inputs, runs Physika programs, combines outputs, and serves JSON. |
+| 3D frontend | [Three.js](https://threejs.org/) + OrbitControls | Builds and animates the conceptual browser-based engine visualization. |
+| Frontend tooling | [Vite](https://vite.dev/) + npm | Runs the development server and builds the frontend. |
+| Backend packaging/hosting | Docker + [Render](https://render.com/) | Packages and hosts the Physika API. |
+| Frontend hosting | [Vercel](https://vercel.com/) | Hosts the Vite frontend. |
 
-### Implemented topology
+### Implemented conceptual topology
 
 ```text
 LOX path:
   LOX preburner -> LOX turbomachinery -> LOX chamber connection --+
-                                                                  +-> Main chamber -> Nozzle
+                                                                   +-> Main chamber -> Nozzle
 Methane path:                                                     |
   Methane preburner -> Methane turbomachinery -> Methane connection+
 ```
 
-The normalized transport model treats each propellant path as three serial segments. These are mathematical network segments associated with the represented preburner, turbomachinery, and chamber-connection availabilities. They are **not** a detailed internal plumbing or CFD mesh.
+The normalized transport model treats each represented propellant path as three serial mathematical segments. These are network segments associated with preburner, turbomachinery, and chamber-connection availability. They are **not** a detailed internal plumbing model or CFD mesh.
 
 ---
 
-## 3. What the Physika models calculate
+## Implemented physics
 
-The active backend executes three `.phyk` programs for each submitted scenario:
+The active backend executes three Physika programs for each submitted scenario:
 
-1. `everest_component_dynamics.phyk`
-2. `everest_normalized_transport_network.phyk`
-3. `everest_normalized_thermal_response.phyk`
+1. `engine_model/physika/everest_component_dynamics.phyk`
+2. `engine_model/physika/everest_normalized_transport_network.phyk`
+3. `engine_model/physika/everest_normalized_thermal_response.phyk`
 
-The Python bridge parameterizes the model templates, runs the Physika CLI, parses the numerical outputs, and combines them into one API response.
+The Python bridge parameterizes the model templates, runs the Physika CLI, parses the numerical outputs, and combines them into one API response. This section describes what those models calculate today. The equations below use GitHub's fenced `math` syntax so they render as mathematics in the repository README.
 
-### 3.1 Component dynamics and architecture connectivity
+### 1. Component dynamics and architecture connectivity
 
 **File:** `engine_model/physika/everest_component_dynamics.phyk`
 
-Each dynamic component uses a first-order normalized state update:
+The component model represents normalized states for:
+
+- LOX preburner and LOX turbomachinery.
+- Methane preburner and methane turbomachinery.
+- Main combustion chamber and conceptual nozzle.
+- LOX and methane chamber connections.
+
+Each dynamic component advances toward a target state using a first-order update:
 
 ```math
-x_{k+1}=x_k+\alpha\left(x_{target}-x_k\right)
+x_{k+1}=x_k+\alpha\left(x_{\text{target}}-x_k\right)
 ```
 
+The current component model uses:
 
-For the current component model:
+| Parameter | Value |
+|---|---:|
+| Initial state, `x_0` | 0.0 |
+| Target state | 1.0 |
+| Response fraction, `alpha` | 0.1 |
+| Number of iterations | 20 |
 
-- Initial state: $x_0=0$
-- Target state: $x_{target}=1$
-- Response fraction: $\alpha=0.1$
-- Iterations: 20
-
-For a fully available component, this gives:
+For a fully available component, the normalized response after 20 iterations is:
 
 ```math
 x_{20}=1-(1-0.1)^{20}\approx0.878423
 ```
 
-
-The component state is multiplied by its installed/availability input. The model uses these component classes:
-
-- `LOXPreburner`
-- `LOXTurbomachinery`
-- `MethanePreburner`
-- `MethaneTurbomachinery`
-- `CombustionChamber`
-- `ConceptualNozzle`
-
-The propellant path connectivity is calculated as:
+The component state is multiplied by the corresponding installed/availability input. The model then calculates path connectivity. For LOX:
 
 ```math
-C_{LOX}=S_{LOX\ preburner}\,S_{LOX\ turbomachinery}\,A_{LOX\ connection}
+C_{\text{LOX}}=S_{\text{LOX preburner}}\,S_{\text{LOX turbomachinery}}\,A_{\text{LOX connection}}
 ```
 
+For methane:
 
 ```math
-C_{CH_4}=S_{CH_4\ preburner}\,S_{CH_4\ turbomachinery}\,A_{CH_4\ connection}
+C_{\text{CH}_4}=S_{\text{CH}_4\text{ preburner}}\,S_{\text{CH}_4\text{ turbomachinery}}\,A_{\text{CH}_4\text{ connection}}
 ```
-
 
 The combined powerhead and architecture indicators are:
 
 ```math
-C_{powerhead}=C_{LOX}\,C_{CH_4}
+C_{\text{powerhead}}=C_{\text{LOX}}\,C_{\text{CH}_4}
 ```
-
 
 ```math
-C_{architecture}=C_{powerhead}\,S_{chamber}\,S_{nozzle}
+C_{\text{architecture}}=C_{\text{powerhead}}\,S_{\text{chamber}}\,S_{\text{nozzle}}
 ```
 
+These are **normalized architecture/connectivity indicators**. They are not component efficiencies, probabilities of successful operation, thrust fractions, or hardware health predictions.
 
-These are **normalized architecture/connectivity indicators**. They are not component efficiencies, probabilities of successful operation, thrust fractions, or health predictions.
-
-### 3.2 Normalized three-segment transport network
+### 2. Normalized propellant transport network
 
 **File:** `engine_model/physika/everest_normalized_transport_network.phyk`
 
-The LOX and methane paths are each represented by three serial segments. For segment availability $a_i$, the model calculates a regularized resistance:
+Each propellant path is represented as three serial segments. For a segment availability `a_i`, the model calculates a regularized resistance:
 
 ```math
 R_i=\frac{1}{a_i+\varepsilon}
 ```
-
 
 The raw series-network transport quantity is:
 
@@ -184,44 +209,47 @@ The raw series-network transport quantity is:
 F=\frac{B}{R_1+R_2+R_3}
 ```
 
+where:
 
-where $B$ is the normalized boundary potential and $\varepsilon$ is the numerical regularization term (`0.000001`). The path transport index is normalized as:
+- `B` is the normalized boundary potential.
+- `epsilon` is the numerical regularization term, currently `0.000001`.
+- `R_1`, `R_2`, and `R_3` are the three segment resistances.
+
+The path transport index is normalized as:
 
 ```math
 T=\frac{3F}{1+\varepsilon}
 ```
 
-
 The model also calculates:
 
 - Two intermediate node potentials for each path.
-- Transport through each of the three segments.
+- Transport through each of the three serial segments.
 - A squared continuity residual:
 
 ```math
 E=(F_1-F_2)^2+(F_2-F_3)^2
 ```
 
-
-- An overall index combining both paths:
+- An overall index combining the two paths:
 
 ```math
-T_{overall}=T_{LOX}\,T_{CH_4}
+T_{\text{overall}}=T_{\text{LOX}}\,T_{\text{CH}_4}
 ```
 
+All transport outputs are **dimensionless**. They are not kg/s, pressure, velocity, or measured propellant flow. The moving markers in the 3D viewer visualize normalized network indicators; they are not time-resolved simulated fluid particles.
 
-All these outputs are **dimensionless**. They are not kg/s, pressure, velocity, or measured propellant flow. The moving markers in the 3D viewer visualize these indices; they are not a time-resolved fluid simulation.
-
-### 3.3 Normalized chamber and nozzle response
+### 3. Chamber and nozzle response surrogate
 
 **File:** `engine_model/physika/everest_normalized_thermal_response.phyk`
 
-This model is a first-order response surrogate, not a thermodynamics or heat-transfer solver. It calculates:
+This model is a first-order normalized state-response surrogate. It is not a thermodynamics or heat-transfer solver.
+
+The response update is:
 
 ```math
-s_{next}=s_{current}+\beta(s_{target}-s_{current})
+s_{\text{next}}=s_{\text{current}}+\beta\left(s_{\text{target}}-s_{\text{current}}\right)
 ```
-
 
 The current response fractions are:
 
@@ -235,15 +263,15 @@ The Python bridge couples the response targets to the transport model:
 - Chamber target = overall normalized transport index.
 - Nozzle target = mean of the LOX and methane normalized transport indices.
 
-It reports next normalized state, remaining headroom, squared response gap, an overall average state index, and an overall average response-gap indicator.
+It reports the next normalized state, remaining headroom, squared response gap, an overall average state index, and an overall average response-gap indicator.
 
 It does **not** calculate physical temperature, heat flux, combustion temperature, wall temperature, material properties, cooling performance, or engine limits.
 
-### 3.4 Example baseline outputs
+### Example baseline results
 
-The following is an example API snapshot for the baseline case with all seven scenario inputs set to `1.0`. These values are model outputs, not reference engine performance data.
+The following values are an example live API snapshot when all seven scenario inputs are set to `1.0`. They are model outputs, not measured engine-performance data.
 
-| Output | Example value | Meaning |
+| Output | Example value | Interpretation |
 |---|---:|---|
 | LOX preburner state | 0.8784 | Normalized component response |
 | LOX turbomachinery state | 0.8784 | Normalized component response |
@@ -251,9 +279,9 @@ The following is an example API snapshot for the baseline case with all seven sc
 | Methane turbomachinery state | 0.8784 | Normalized component response |
 | Main chamber state | 0.8784 | Normalized component response |
 | Nozzle state | 0.8784 | Normalized component response |
-| LOX connectivity | 0.7716 | Product of LOX component/connection states |
-| Methane connectivity | 0.7716 | Product of methane component/connection states |
-| Powerhead connectivity | 0.5954 | Product of both path connectivity indicators |
+| LOX connectivity | 0.7716 | LOX component/connection product |
+| Methane connectivity | 0.7716 | Methane component/connection product |
+| Powerhead connectivity | 0.5954 | Product of both path indicators |
 | Architecture completeness | 0.4594 | Combined normalized architecture indicator |
 | LOX transport index | 1.0000 | Dimensionless network index |
 | Methane transport index | 1.0000 | Dimensionless network index |
@@ -262,15 +290,42 @@ The following is an example API snapshot for the baseline case with all seven sc
 | Nozzle next state | 0.9027 | Normalized response surrogate |
 | Overall thermal-state index | 0.9058 | Mean normalized response indicator |
 
-The example values above are rounded for display. The API returns higher-precision values and a generation timestamp.
+The API returns higher-precision values and a scenario-generation timestamp.
 
 ---
 
-## 4. Scenario inputs and interaction
+## How to use the live visualization
 
-The browser provides seven inputs. Each slider ranges from `0.00` to `1.00` with a step of `0.05`.
+Open the [live EVEREST application](https://rocket-digital-twin-ruby.vercel.app/).
 
-| API input key | UI label | Model meaning |
+### Explore the 3D model
+
+| Interaction | Action |
+|---|---|
+| Orbit | Drag with the left mouse button. |
+| Zoom | Scroll the mouse wheel. |
+| Pan | Right-drag. |
+| Inspect | Select an engine assembly to view its component identity and state where supported by the UI. |
+| Flow markers | Use **Pause flow animation** to pause or resume the visual markers. |
+| Camera | Use **Reset camera** to restore the initial camera position. |
+
+### Run a Physika scenario
+
+1. Adjust one or more of the seven sliders in the **Physika experiment controls**.
+2. Slider edits are draft inputs; they do not run the model immediately.
+3. Press **Run in Physika** to send the selected values to the Python API.
+4. The backend validates the seven values and executes the three active `.phyk` models.
+5. The returned JSON updates the component states, connectivity readouts, transport markers, and chamber/nozzle response indicators.
+6. Use **Load current Physika inputs** to reload the scenario currently stored by the API.
+7. Use **Reset inputs to 1.00** to set all seven sliders to `1.00`; press **Run in Physika** to execute that scenario.
+
+The frontend periodically requests `GET /api/state` to refresh the displayed state. This is a cached-state read; it does **not** re-execute Physika. A new model execution is triggered by **Run in Physika**, which sends `POST /api/scenario`.
+
+## Scenario inputs
+
+Each browser slider ranges from `0.00` to `1.00` with a step of `0.05`.
+
+| API input key | UI label | Meaning |
 |---|---|---|
 | `lox_preburner_input` | LOX preburner | LOX preburner availability/input |
 | `lox_turbomachinery_input` | LOX turbomachinery | LOX turbomachinery availability/input |
@@ -282,33 +337,17 @@ The browser provides seven inputs. Each slider ranges from `0.00` to `1.00` with
 
 The nozzle response exists in the component model, but there is no nozzle slider in the current seven-input browser control set. Its installed value is set in the `.phyk` template.
 
-### Use the live visualization
-
-1. Open the [live EVEREST application](https://rocket-digital-twin-ruby.vercel.app/).
-2. **Orbit:** drag with the left mouse button.
-3. **Zoom:** scroll the mouse wheel.
-4. **Pan:** right-drag.
-5. **Inspect:** select an engine assembly to view its component identity and state where supported by the UI.
-6. **Flow markers:** use **Pause flow animation** to pause/resume the visual transport markers.
-7. **Camera:** use **Reset camera** to restore the initial camera position.
-8. **Change a scenario:** adjust one or more of the seven Physika sliders.
-9. Press **Run in Physika**. Slider edits are draft values until this button is pressed.
-10. Use **Load current Physika inputs** to reload the scenario currently held by the API.
-11. Use **Reset inputs to 1.00** to set all sliders to `1.00`; press **Run in Physika** to execute that scenario.
-
-**Important:** The frontend periodically requests `GET /api/state` to refresh the displayed state. This reads the cached state and does not rerun the models. Pressing **Run in Physika** sends `POST /api/scenario`, which executes the Physika programs.
-
 ---
 
-## 5. API reference
+## API reference
 
-The Python bridge exposes:
+The Python bridge exposes three endpoints:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| `GET` | `/health` | Health check; returns `{"status":"bridge_online"}` when running. |
-| `GET` | `/api/state` | Returns the currently cached scenario, components, connectivity, transport, and response indicators. |
-| `POST` | `/api/scenario` | Validates the seven inputs, executes the Physika models, saves the result, and returns the new state. |
+| `GET` | `/health` | Health check. Returns `{"status":"bridge_online"}` when running. |
+| `GET` | `/api/state` | Returns the currently cached inputs, component values, connectivity, transport, and response indicators. |
+| `POST` | `/api/scenario` | Validates the submitted inputs, executes the Physika models, saves the new state, and returns the result. |
 
 ### Check the deployed API
 
@@ -345,24 +384,24 @@ Inputs must be finite numeric values in the inclusive range `0.0`–`1.0`. Unkno
 
 ---
 
-## 6. Run locally on Windows / PowerShell
+## Run locally on Windows
 
 The local application uses two processes: the Python/Physika backend and the Vite frontend. Start them in **separate PowerShell terminals**.
 
 ### Prerequisites
 
-- Git
-- Docker Desktop **or** a Python environment with the Physika CLI installed and available on `PATH`
-- Node.js and npm compatible with the Vite version declared in `visualization/package-lock.json`
+- Git.
+- Docker Desktop, or a Python environment where the Physika CLI is installed and available on `PATH`.
+- Node.js and npm compatible with the Vite version declared in `visualization/package-lock.json`.
 
-### 6.1 Clone the repository
+### 1. Clone the repository
 
 ```powershell
 git clone https://github.com/gotnochill815-web/rocket-engine.git
 cd rocket-engine
 ```
 
-### 6.2 Start the backend with Docker (recommended for a fresh setup)
+### 2. Start the backend with Docker
 
 From the repository root:
 
@@ -378,32 +417,32 @@ docker run --rm --name everest-physika-api `
 
 The container listens on port `10000`; the command exposes it locally at `http://127.0.0.1:8765`.
 
-In another PowerShell terminal, check that it is ready:
+In a second PowerShell terminal, check that the backend is ready:
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8765/health
 Invoke-RestMethod http://127.0.0.1:8765/api/state | ConvertTo-Json -Depth 12
 ```
 
-The backend executes the initial scenario during startup. Wait for its initialization to finish before starting the frontend.
+The backend executes the initial scenario during startup. Allow initialization to finish before starting the frontend.
 
-### 6.3 Alternative: start the backend from an existing Physika environment
+### Alternative: run the backend from an existing Physika environment
 
-If the `physika` CLI is already installed and available in the active Python environment, run this from the repository root:
+If Physika is already installed and the `physika` command is available in the active Python environment, run this from the repository root:
 
 ```powershell
 # Activate the Python environment that contains the Physika CLI first.
 python src/everest_live_bridge.py
 ```
 
-The backend defaults to port `8765`. To change it, set `PORT` before launching the process.
+The backend defaults to port `8765`. To change it, set the `PORT` environment variable before launching the process.
 
-### 6.4 Start the Three.js frontend
+### 3. Start the Three.js frontend
 
 Open a separate PowerShell terminal:
 
 ```powershell
-cd rocket-engine\visualization
+cd visualization
 npm ci
 $env:VITE_API_BASE_URL = "http://127.0.0.1:8765"
 npm run dev
@@ -411,9 +450,9 @@ npm run dev
 
 Open the local URL printed by Vite, normally `http://localhost:5173`.
 
-Set `VITE_API_BASE_URL` **before** starting Vite. The development frontend uses this variable to locate the local backend. The production frontend uses the deployed Render API URL defined in `visualization/src/main.js`.
+Set `VITE_API_BASE_URL` **before** starting Vite. The development frontend uses this variable to locate the local backend. The production frontend uses the deployed Render API URL configured in `visualization/src/main.js`.
 
-### 6.5 Build the frontend
+### 4. Build the frontend for production
 
 From `visualization/`:
 
@@ -426,7 +465,9 @@ Vite writes the production bundle to `visualization/dist/`.
 
 ---
 
-## 7. Run the regression tests
+## Regression tests and experiments
+
+### Run the regression tests
 
 The regression runner is `tests/run_physika_regression.ps1`. It invokes selected `.phyk` cases, extracts numerical outputs, and compares them to expected values using a configured tolerance.
 
@@ -436,97 +477,101 @@ Run it from the repository root in an environment where the Physika CLI is avail
 powershell -ExecutionPolicy Bypass -File .\tests\run_physika_regression.ps1
 ```
 
-The runner currently includes checks for complete/incomplete architecture, transition accuracy, and healthy/incomplete component monitoring. Additional standalone experiment files are available under `experiments/`.
+The runner currently includes checks for complete/incomplete architecture, transition accuracy, and healthy/incomplete component monitoring.
+
+### Experiment directory
+
+The `.phyk` files under `experiments/` are standalone experiments, validation cases, parser tests, or negative cases. They are **not all part of the live three-model API request path**. See the [project file guide](#project-file-guide) for the grouped index.
 
 ---
 
-## 8. Complete project file guide
+## Project file guide
 
-### 8.1 Backend and deployment files
+### Backend and deployment files
 
 | File | Purpose |
 |---|---|
-| `src/everest_live_bridge.py` | Main Python API. Validates inputs, writes active `.phyk` files under `outputs/`, runs the component, transport, and thermal Physika programs, combines their outputs, and serves `/health`, `/api/state`, and `/api/scenario`. |
+| `src/everest_live_bridge.py` | Main Python API. Validates inputs, writes active `.phyk` files under `outputs/`, runs the component, transport, and response Physika programs, combines their outputs, and serves `/health`, `/api/state`, and `/api/scenario`. |
 | `src/everest_dashboard.py` | Runs the healthy and incomplete monitor `.phyk` examples and generates a static HTML status dashboard under `outputs/`. |
 | `Dockerfile` | Builds the backend image, installs CPU PyTorch and Physika from its upstream repository, and launches the bridge. |
 | `render.yaml` | Render web-service declaration and health-check configuration. |
 | `.dockerignore` | Excludes unnecessary local files from the Docker build context. |
 | `.gitignore` | Excludes virtual environments, secrets, generated outputs, caches, and frontend build/dependency folders. |
 
-### 8.2 Main Physika model files
+### Main Physika model files
 
-All active model programs are in `engine_model/physika/`.
+All main model programs are in `engine_model/physika/`.
 
-| File | What it represents |
+| File | Purpose |
 |---|---|
 | `everest_component_dynamics.phyk` | **Active component model.** First-order normalized state updates, component states, LOX/methane path connectivity, powerhead connectivity, and architecture completeness. |
-| `everest_normalized_transport_network.phyk` | **Active transport model.** Three serial availability/resistance segments per path, node potentials, segment transport values, continuity residuals, and the combined transport index. |
+| `everest_normalized_transport_network.phyk` | **Active transport model.** Three serial availability/resistance segments per path, node potentials, segment transport values, continuity residuals, and combined transport index. |
 | `everest_normalized_thermal_response.phyk` | **Active response model.** Coupled chamber/nozzle normalized state updates, headroom, response gaps, and combined response indicators. |
 | `everest_component_hierarchy.phyk` | Component-class and subsystem hierarchy representation; qualitative topology/connectivity model. |
 | `everest_engine.phyk` | Top-level LOX/methane path and shared chamber architecture-presence model. |
 | `everest_ffsc_architecture.phyk` | Compact FFSC architecture-presence check using the two paths and common chamber. |
 | `everest_integrated_twin.phyk` | Earlier integrated topology plus generic first-order status-filter demonstration; not the active three-model API pipeline. |
 | `everest_monitor_snapshot.phyk` | Architecture monitor snapshot and generic status-filter example used by monitoring tests/dashboard. |
-| `everest_public_reference.phyk` | Stores public reference values represented in Physika, including the announced reference thrust and throttle range. |
+| `everest_public_reference.phyk` | Stores public reference values represented in Physika, including announced reference thrust and throttle range. |
 | `everest_quantitative_reference.phyk` | Illustrative linear scaling of reference thrust by selected throttle, with a range-validity indicator. It is not a measured thrust model. |
 | `everest_throttle_reference.phyk` | Simple reference-thrust/throttle calculation; the scaling is illustrative. |
-| `everest_throttle_validation.phyk` | Checks whether a selected throttle command is within the stated 0.50–1.10 range. It validates a command; it does not simulate engine performance. |
+| `everest_throttle_validation.phyk` | Checks whether a selected throttle command is within the stated `0.50`–`1.10` range. It validates a command; it does not simulate engine performance. |
 | `everest_throttle_invalid_test.phyk` | Negative/invalid-throttle test case. |
 | `everest_scenario_template.phyk` | Parameterized seven-input architecture/connectivity template used by scenario-oriented experiments. |
 | `everest_visualization_state.phyk` | Emits component-level qualitative state values for a visualization-oriented architecture representation. |
 
-### 8.3 Experiments and validation files
+### Experiments and validation files
 
-The `.phyk` files in `experiments/` are standalone model experiments, checks, or negative cases. They are not all part of the live API request path.
+The following files are under `experiments/`:
 
-| Path / files | Purpose indicated by the experiment set |
+| Path / file | Purpose |
 |---|---|
-| `experiments/component_hierarchy_validation/chamber_input.phyk` | Chamber-input hierarchy validation case. |
-| `experiments/component_hierarchy_validation/lox_connection_input.phyk` | LOX connection input validation case. |
-| `experiments/component_hierarchy_validation/lox_preburner_input.phyk` | LOX preburner input validation case. |
-| `experiments/component_hierarchy_validation/lox_turbomachinery_input.phyk` | LOX turbomachinery input validation case. |
-| `experiments/component_hierarchy_validation/methane_connection_input.phyk` | Methane connection input validation case. |
-| `experiments/component_hierarchy_validation/methane_preburner_input.phyk` | Methane preburner input validation case. |
-| `experiments/component_hierarchy_validation/methane_turbomachinery_input.phyk` | Methane turbomachinery input validation case. |
-| `experiments/component_hierarchy_validation/nozzle_input.phyk` | Nozzle input hierarchy validation case. |
-| `experiments/component_parser_tests/test_nested_method.phyk` | Nested method/parser test. |
-| `experiments/component_parser_tests/test_repeated_methods.phyk` | Repeated method/parser test. |
-| `experiments/everest_bad_function_dimension.phyk` | Invalid function-dimension/type behavior test. |
-| `experiments/everest_convergence_study.phyk` | Numerical convergence study. |
-| `experiments/everest_dynamic_response_demo.phyk` | Dynamic-response demonstration. |
-| `experiments/everest_dynamic_response_refined.phyk` | Refined dynamic-response experiment. |
-| `experiments/everest_integrated_negative_test.phyk` | Negative/incomplete integrated-architecture case. |
-| `experiments/everest_invalid_throttle_test.phyk` | Invalid throttle input test. |
-| `experiments/everest_missing_chamber_test.phyk` | Missing-chamber architecture case. |
-| `experiments/everest_monitor_negative_test.phyk` | Incomplete/negative monitoring case. |
-| `experiments/everest_numerical_accuracy.phyk` | Numerical accuracy experiment. |
-| `experiments/everest_numerical_verification.phyk` | Numerical verification case. |
-| `experiments/everest_numerical_verification_tight.phyk` | Tighter-tolerance numerical verification case. |
-| `experiments/everest_reusable_euler.phyk` | Euler integration / reusable response experiment. |
-| `experiments/everest_status_transition_test.phyk` | Status-transition behavior test. |
-| `experiments/everest_thermal_baseline_test.phyk` | Baseline normalized thermal-response case. |
-| `experiments/everest_thermal_slow_response_test.phyk` | Slower normalized response experiment. |
-| `experiments/everest_throttle_boundary_0_50.phyk` | Lower stated throttle-boundary case (0.50). |
-| `experiments/everest_throttle_boundary_1_10.phyk` | Upper stated throttle-boundary case (1.10). |
-| `experiments/everest_topology_negative_test.phyk` | Negative topology/connectivity case. |
-| `experiments/everest_transition_accuracy_negative_test.phyk` | Negative transition-accuracy case. |
-| `experiments/everest_transition_accuracy_test.phyk` | Transition-accuracy case. |
-| `experiments/everest_transport_failure_test.phyk` | Transport-network failure case. |
-| `experiments/everest_transport_partial_test.phyk` | Partial transport availability case. |
-| `experiments/phase1_gradient_check.phyk` | Phase 1 gradient/autodifferentiation check. |
-| `experiments/phase1_invalid_units.phyk` | Phase 1 invalid-unit check. |
-| `experiments/phase1_units_check.phyk` | Phase 1 dimensional/unit consistency check. |
-| `experiments/phase2_dynamic_state.phyk` | Phase 2 dynamic-state experiment. |
-| `experiments/physika_class_check.phyk` | Physika class/type behavior check. |
-| `experiments/physika_modular_response_class.phyk` | Modular response-class experiment. |
-| `experiments/physika_stateful_response_class.phyk` | Stateful response-class experiment. |
+| `component_hierarchy_validation/chamber_input.phyk` | Chamber-input hierarchy validation case. |
+| `component_hierarchy_validation/lox_connection_input.phyk` | LOX connection input validation case. |
+| `component_hierarchy_validation/lox_preburner_input.phyk` | LOX preburner input validation case. |
+| `component_hierarchy_validation/lox_turbomachinery_input.phyk` | LOX turbomachinery input validation case. |
+| `component_hierarchy_validation/methane_connection_input.phyk` | Methane connection input validation case. |
+| `component_hierarchy_validation/methane_preburner_input.phyk` | Methane preburner input validation case. |
+| `component_hierarchy_validation/methane_turbomachinery_input.phyk` | Methane turbomachinery input validation case. |
+| `component_hierarchy_validation/nozzle_input.phyk` | Nozzle input hierarchy validation case. |
+| `component_parser_tests/test_nested_method.phyk` | Nested method/parser test. |
+| `component_parser_tests/test_repeated_methods.phyk` | Repeated method/parser test. |
+| `everest_bad_function_dimension.phyk` | Invalid function-dimension/type behavior test. |
+| `everest_convergence_study.phyk` | Numerical convergence study. |
+| `everest_dynamic_response_demo.phyk` | Dynamic-response demonstration. |
+| `everest_dynamic_response_refined.phyk` | Refined dynamic-response experiment. |
+| `everest_integrated_negative_test.phyk` | Negative/incomplete integrated-architecture case. |
+| `everest_invalid_throttle_test.phyk` | Invalid throttle input test. |
+| `everest_missing_chamber_test.phyk` | Missing-chamber architecture case. |
+| `everest_monitor_negative_test.phyk` | Incomplete/negative monitoring case. |
+| `everest_numerical_accuracy.phyk` | Numerical accuracy experiment. |
+| `everest_numerical_verification.phyk` | Numerical verification case. |
+| `everest_numerical_verification_tight.phyk` | Tighter-tolerance numerical verification case. |
+| `everest_reusable_euler.phyk` | Euler integration / reusable response experiment. |
+| `everest_status_transition_test.phyk` | Status-transition behavior test. |
+| `everest_thermal_baseline_test.phyk` | Baseline normalized thermal-response case. |
+| `everest_thermal_slow_response_test.phyk` | Slower normalized response experiment. |
+| `everest_throttle_boundary_0_50.phyk` | Lower stated throttle-boundary case (`0.50`). |
+| `everest_throttle_boundary_1_10.phyk` | Upper stated throttle-boundary case (`1.10`). |
+| `everest_topology_negative_test.phyk` | Negative topology/connectivity case. |
+| `everest_transition_accuracy_negative_test.phyk` | Negative transition-accuracy case. |
+| `everest_transition_accuracy_test.phyk` | Transition-accuracy case. |
+| `everest_transport_failure_test.phyk` | Transport-network failure case. |
+| `everest_transport_partial_test.phyk` | Partial transport availability case. |
+| `phase1_gradient_check.phyk` | Phase 1 gradient/autodifferentiation check. |
+| `phase1_invalid_units.phyk` | Phase 1 invalid-unit check. |
+| `phase1_units_check.phyk` | Phase 1 dimensional/unit consistency check. |
+| `phase2_dynamic_state.phyk` | Phase 2 dynamic-state experiment. |
+| `physika_class_check.phyk` | Physika class/type behavior check. |
+| `physika_modular_response_class.phyk` | Modular response-class experiment. |
+| `physika_stateful_response_class.phyk` | Stateful response-class experiment. |
 
-### 8.4 Frontend files
+### Frontend files
 
 | File | Purpose |
 |---|---|
 | `visualization/index.html` | Main browser page, 3D viewport, sidebar, controls, and explanatory text. |
-| `visualization/src/main.js` | Three.js scene and engine geometry, orbit controls, component selection/status, marker animation, thermal indicators, API polling, and seven-input scenario controls. |
+| `visualization/src/main.js` | Three.js scene and engine geometry, orbit controls, component selection/status, marker animation, response indicators, API polling, and seven-input scenario controls. |
 | `visualization/src/style.css` | Application layout, styling, cards, responsive behavior, and control appearance. |
 | `visualization/package.json` | Frontend package metadata and `dev` / `build` scripts; dependencies include Three.js and Vite. |
 | `visualization/package-lock.json` | Locked npm dependency versions. |
@@ -540,71 +585,81 @@ The `.phyk` files in `experiments/` are standalone model experiments, checks, or
 | `visualization/src/assets/vite.svg` | Existing Vite starter asset. |
 | `visualization/src/counter.js` | Vite starter/demo module; not part of the core EVEREST model pipeline. |
 
-### 8.5 Documentation, screenshots, and tests
+### Documentation, screenshots, and tests
 
 | File | Purpose |
 |---|---|
 | `docs/everest-dashboard-overview.jpg` | README screenshot of the application/dashboard. |
 | `docs/everest-3d-assembly.jpg` | README screenshot of the conceptual 3D engine assembly. |
 | `docs/astrobase_everest_source.html` | Saved copy of the public reference article used during architecture research. |
-| `docs/everest_reference.md` | Reference-document placeholder currently present in the repository. |
+| `docs/everest_reference.md` | Reference-document file currently present in the repository. |
 | `tests/run_physika_regression.ps1` | PowerShell regression runner for selected Physika cases. |
 
 ---
 
-## 9. Deployment
+## Physics roadmap and future targets
 
-The deployed application consists of two services:
+The long-term goal is to move from the current normalized architecture prototype toward a **physically dimensioned, coupled propulsion-system model**. Each new model will require defensible inputs, documented assumptions, suitable equations/solvers, and validation before its outputs can be presented as engine performance.
 
-| Service | URL | Role |
-|---|---|---|
-| Frontend (Vercel) | [rocket-digital-twin-ruby.vercel.app](https://rocket-digital-twin-ruby.vercel.app/) | Browser UI and Three.js visualization. |
-| Backend (Render) | [everest-physika-api.onrender.com](https://everest-physika-api.onrender.com) | Python bridge and Physika execution. |
+### 1. Physical-model requirements and geometry
 
-### Vercel configuration
+- Define the intended operating envelope, fidelity level, inputs/outputs, assumptions, and validation targets.
+- Obtain dimensioned, authoritative geometry or clearly specified reference geometry for components and flow passages.
+- Define material properties, propellant inlet states, boundary conditions, and reference datasets.
 
-For a deployment from this repository:
+### 2. Fluid properties and flow network
 
-- Root Directory: `visualization`
-- Build command: `npm run build`
-- Output directory: `dist`
+- Introduce suitable LOX and methane thermophysical-property data over the intended operating range.
+- Replace the dimensionless availability network with a physically dimensioned flow/pressure network.
+- Enforce mass conservation and consistent units across connected components.
+- Add pressure-drop and compressible-flow relationships where applicable, with documented validity regimes.
+- Calculate physically meaningful mass-flow rates, pressures, and fluid states only when the necessary boundary conditions and property data are defined.
 
-The production API URL is configured in `visualization/src/main.js` and points to the Render backend.
+### 3. Turbomachinery
 
-### Render configuration
+- Develop separate pump and turbine models for the represented propellant systems.
+- Use defensible performance maps or explicitly documented surrogate data.
+- Add shaft-power and rotational coupling only when the required operating inputs and component data are available.
 
-The repository includes a root `Dockerfile` and `render.yaml`. The Render service uses the Dockerfile and health-check path `/health`. Set `FRONTEND_ORIGIN` to the exact Vercel origin, for example:
+### 4. Combustion and chamber thermodynamics
 
-```text
-https://rocket-digital-twin-ruby.vercel.app
-```
+- Add a combustion/chamber model with specified propellant conditions and mixture assumptions.
+- Include an energy balance and suitable thermochemical/property sources.
+- Calculate chamber thermodynamic quantities only after the required inputs and model assumptions are established.
+
+### 5. Nozzle performance
+
+- Replace the conceptual nozzle response with a physically based compressible-expansion model.
+- Use chamber conditions, gas properties, and defined nozzle geometry as inputs.
+- Calculate exhaust velocity, thrust, and specific impulse only when the required physical quantities are available and the model has been validated.
+
+### 6. Thermal and structural analysis
+
+- Add gas-to-wall heat-transfer modelling and cooling-passage calculations with material properties and boundary conditions.
+- Estimate wall-temperature fields and cooling performance only using an appropriate validated model.
+- Evaluate stress, deformation, thermal loading, and structural margins only when geometry, material data, loads, and a suitable solver are available.
+
+### 7. Verification and validation
+
+- Validate each physical submodel against trusted analytical calculations, published reference data, or experimental measurements.
+- Document error metrics, numerical convergence, assumptions, and uncertainty.
+- Add coupled-system verification across component, flow, combustion, thermal, and nozzle models.
+- Add sensitivity and uncertainty analysis for important inputs and model assumptions.
+
+### 8. Visualization and product improvements
+
+- Add plots for component response, path connectivity, normalized segment transport, and chamber/nozzle response history.
+- Add scenario comparison (baseline versus modified inputs) with exportable results.
+- Show units, normalization, source model, and scenario timestamp beside every displayed metric.
+- Distinguish calculated Physika outputs from illustrative 3D geometry and animation.
+- Add automated frontend build checks and an end-to-end API/frontend smoke test to the deployment workflow.
+- Decide whether a higher-fidelity CFD/FEA workflow is needed; integrate specialist solvers only when geometry, boundary conditions, and validation data are available.
 
 ---
 
-## 10. Important model limitations
+## Implementation checklist
 
-The current model is a **coupled normalized architecture prototype**. It demonstrates how changes to component-availability inputs propagate through component-state, path-connectivity, normalized transport, and normalized response calculations.
-
-It does not currently solve:
-
-- Real LOX or methane mass-flow rates.
-- Fluid pressure, pressure drop in physical units, density, velocity, or compressible-flow behavior.
-- Injector atomization, combustion chemistry, mixture ratio, or combustion stability.
-- Chamber/nozzle gas temperatures or heat-transfer rates.
-- Regenerative-cooling performance or wall-temperature fields.
-- Turbine/pump thermodynamics, shaft power, rotor dynamics, or cavitation.
-- Nozzle expansion, thrust, specific impulse, or launch/flight performance.
-- CFD, FEA, fatigue, stress, or structural qualification.
-
-The 3D model is an explanatory visualization of the represented topology. Its geometry is conceptual, not an EVEREST CAD model. Animated flow markers are visual indicators driven by normalized network outputs; they are not simulated fluid particles.
-
-A future physics upgrade would require dimensioned geometry, propellant and material properties, boundary conditions, appropriate physical equations/solvers, and validation against trusted reference or test data. Those capabilities should not be implied by the current outputs.
-
----
-
-## 11. Project status and remaining work
-
-This checklist separates capabilities that are implemented in the current repository from work that would be needed to evolve the educational prototype into a physically based engineering simulation. A checked item means the corresponding software/model feature exists in this repository; it does **not** mean the model has been validated for real-engine design or operation.
+This checklist separates functionality already implemented in the current prototype from work that remains for a higher-fidelity physical model. A checked item means it is present in the current codebase; it does not imply experimental validation as a real engine model.
 
 ### Implemented in the current prototype
 
@@ -652,13 +707,59 @@ These are visualization/product tasks, not new physics calculations:
 - [ ] Add a clear distinction in the UI between calculated Physika outputs and illustrative 3D animation/geometry.
 - [ ] Add automated frontend build checks and an end-to-end API/frontend smoke test to the deployment workflow.
 
-**Completion rule:** Do not check off a physical-model item merely because a visual element has been added. Check it only after the governing equations, required inputs, units, implementation, tests, and validation evidence are documented.
+---
+
+## Deployment
+
+The deployed application consists of two services:
+
+| Service | URL | Role |
+|---|---|---|
+| Frontend (Vercel) | [rocket-digital-twin-ruby.vercel.app](https://rocket-digital-twin-ruby.vercel.app/) | Browser UI and Three.js visualization. |
+| Backend (Render) | [everest-physika-api.onrender.com](https://everest-physika-api.onrender.com) | Python bridge and Physika execution. |
+
+### Vercel configuration
+
+For a deployment from this repository:
+
+- Root Directory: `visualization`
+- Build command: `npm run build`
+- Output directory: `dist`
+
+The production API URL is configured in `visualization/src/main.js` and points to the Render backend.
+
+### Render configuration
+
+The repository includes a root `Dockerfile` and `render.yaml`. The Render service uses the Dockerfile and health-check path `/health`. Set `FRONTEND_ORIGIN` to the exact Vercel origin:
+
+```text
+https://rocket-digital-twin-ruby.vercel.app
+```
 
 ---
 
+## Limitations
+
+The current model is a **coupled normalized architecture prototype**. It demonstrates how changes to component-availability inputs propagate through component-state, path-connectivity, normalized transport, and normalized response calculations.
+
+It does not currently solve:
+
+- Real LOX or methane mass-flow rates.
+- Fluid pressure, pressure drop in physical units, density, velocity, or compressible-flow behavior.
+- Injector atomization, combustion chemistry, mixture ratio, or combustion stability.
+- Chamber/nozzle gas temperatures or heat-transfer rates.
+- Regenerative-cooling performance or wall-temperature fields.
+- Turbine/pump thermodynamics, shaft power, rotor dynamics, or cavitation.
+- Nozzle expansion, thrust, specific impulse, or launch/flight performance.
+- CFD, FEA, fatigue, stress, or structural qualification.
+
+The 3D model is an explanatory visualization of the represented topology. Its geometry is conceptual, not an EVEREST CAD model. Animated flow markers are visual indicators driven by normalized network outputs; they are not simulated fluid particles.
+
+A future physics upgrade requires dimensioned geometry, propellant and material properties, boundary conditions, appropriate physical equations/solvers, and validation against trusted reference or test data. Those capabilities must not be implied by the current outputs.
+
 ## Acknowledgements
 
-- [Physika](https://github.com/deepforestsci/physika) for the physical-programming language/runtime used for the model layer.
+- [Physika](https://github.com/deepforestsci/physika) for the physical-programming language and runtime used by the model layer.
 - [Three.js](https://threejs.org/) for browser-based 3D rendering.
 - [Vite](https://vite.dev/) for frontend development and production builds.
 - [Render](https://render.com/) and [Vercel](https://vercel.com/) for deployment hosting.
