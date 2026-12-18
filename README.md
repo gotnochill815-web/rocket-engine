@@ -20,13 +20,13 @@
 
 The browser interface combines the 3D engine scene with Physika scenario controls. Adjust the seven normalized inputs, execute a scenario, and inspect the returned component and network indicators.
 
-![EVEREST dashboard with interactive Three.js model and Physika scenario controls](docs/images/everest-dashboard-overview.jpg)
+![EVEREST dashboard with interactive Three.js model and Physika scenario controls](docs/everest-dashboard-overview.jpg)
 
 ### 3D engine architecture
 
 The model presents two conceptual propellant paths: LOX (blue/cyan) and methane (amber). Both paths pass through their represented preburner and turbomachinery assemblies, connect to the common main chamber, and continue to the nozzle.
 
-![Conceptual EVEREST 3D assembly showing the LOX and methane paths](docs/images/everest-3d-assembly.jpg)
+![Conceptual EVEREST 3D assembly showing the LOX and methane paths](docs/everest-3d-assembly.jpg)
 
 **Live application:** [rocket-digital-twin-ruby.vercel.app](https://rocket-digital-twin-ruby.vercel.app/)
 
