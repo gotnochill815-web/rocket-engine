@@ -697,15 +697,6 @@ The items below are **not implemented in the active three-model API pipeline**. 
 - [ ] Add reproducible scenario files and machine-readable result exports for comparisons between model versions.
 - [ ] Decide whether a higher-fidelity CFD/FEA workflow is needed; integrate specialist solvers only when geometry, boundary conditions, and validation data are available.
 
-### Visualization and product improvements
-
-These are visualization/product tasks, not new physics calculations:
-
-- [ ] Add plots for component response, path connectivity, normalized segment transport, and chamber/nozzle response history.
-- [ ] Add a scenario comparison view (baseline versus modified inputs) with exportable results.
-- [ ] Show units, normalization, source model, and scenario timestamp beside every displayed metric.
-- [ ] Add a clear distinction in the UI between calculated Physika outputs and illustrative 3D animation/geometry.
-- [ ] Add automated frontend build checks and an end-to-end API/frontend smoke test to the deployment workflow.
 
 ---
 
